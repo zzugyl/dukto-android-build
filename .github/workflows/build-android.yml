@@ -27,7 +27,7 @@ jobs:
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+          targets: aarch64-linux-android
 
       - name: Install Android dependencies
         run: |
@@ -49,16 +49,16 @@ jobs:
           export NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
           bun run android:init
 
-      - name: Build debug APK
+      - name: Build arm64 release APK
         working-directory: dukto
         run: |
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           export NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
-          bun run android:build:debug
+          bunx tauri android build --target aarch64 --apk --split-per-abi --ci
 
-      - name: Upload APKs
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: dukto-android-apk
+          name: dukto-android-arm64-release
           path: dukto/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
