@@ -44,17 +44,17 @@ jobs:
 
       - name: Initialize Android project
         working-directory: dukto
-        run: bun run android:init
-        env:
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
-          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/26.3.11579264
+        run: |
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
+          bun run android:init
 
       - name: Build debug APK
         working-directory: dukto
-        run: bun run android:build:debug
-        env:
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
-          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/26.3.11579264
+        run: |
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
+          bun run android:build:debug
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
