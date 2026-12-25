@@ -47,18 +47,39 @@ jobs:
         run: |
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           export NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
+          export DUKTO_ANDROID_UPLOAD_KEYSTORE="$RUNNER_TEMP/dukto-release.jks"
+          export DUKTO_ANDROID_UPLOAD_KEY_ALIAS="dukto"
+          export DUKTO_ANDROID_UPLOAD_KEY_PASSWORD="$DUKTO_ANDROID_KEY_PASSWORD"
+          export DUKTO_ANDROID_UPLOAD_STORE_PASSWORD="$DUKTO_ANDROID_STORE_PASSWORD"
           bun run android:init
+        env:
+          DUKTO_ANDROID_KEY_PASSWORD: ${{ github.run_id }}dukto
+          DUKTO_ANDROID_STORE_PASSWORD: ${{ github.run_id }}dukto
+
+      - name: Generate temporary release signing key
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/dukto-release.jks" \
+            -storepass "${{ github.run_id }}dukto" \
+            -keypass "${{ github.run_id }}dukto" \
+            -alias dukto \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Dukto temporary build, OU=Build, O=GitHub Actions, L=Unknown, S=Unknown, C=US"
 
       - name: Build arm64 release APK
         working-directory: dukto
         run: |
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           export NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264"
+          export DUKTO_ANDROID_UPLOAD_KEYSTORE="$RUNNER_TEMP/dukto-release.jks"
+          export DUKTO_ANDROID_UPLOAD_KEY_ALIAS="dukto"
+          export DUKTO_ANDROID_UPLOAD_KEY_PASSWORD="${{ github.run_id }}dukto"
+          export DUKTO_ANDROID_UPLOAD_STORE_PASSWORD="${{ github.run_id }}dukto"
           bunx tauri android build --target aarch64 --apk --split-per-abi --ci
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: dukto-android-arm64-release
+          name: dukto-android-arm64-release-signed
           path: dukto/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
