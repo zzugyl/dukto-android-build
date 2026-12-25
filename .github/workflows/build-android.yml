@@ -11,8 +11,7 @@ jobs:
 
     steps:
       - name: Check out Dukto source
-        run: |
-          git clone --depth 1 https://github.com/djalmajr/dukto.git dukto
+        run: git clone --depth 1 https://github.com/djalmajr/dukto.git dukto
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -34,12 +33,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           yes | sdkmanager --licenses >/dev/null
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;26.3.11579264" "cmake;3.22.1"
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-          NDK_HOME: /usr/local/lib/android/sdk/ndk/26.3.11579264
 
       - name: Install project dependencies
         working-directory: dukto
@@ -49,17 +46,15 @@ jobs:
         working-directory: dukto
         run: bun run android:init
         env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-          NDK_HOME: /usr/local/lib/android/sdk/ndk/26.3.11579264
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/26.3.11579264
 
       - name: Build debug APK
         working-directory: dukto
         run: bun run android:build:debug
         env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-          NDK_HOME: /usr/local/lib/android/sdk/ndk/26.3.11579264
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/26.3.11579264
 
       - name: Upload APKs
         uses: actions/upload-artifact@v4
